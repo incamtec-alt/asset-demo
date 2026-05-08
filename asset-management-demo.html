@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMART ASSET — ระบบบริหารทรัพยากร</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --olive: #4a5c2f;
+    --olive-light: #6b7f45;
+    --olive-dark: #2e3a1c;
+    --khaki: #b5a57a;
+    --khaki-light: #d4c89a;
+    --sand: #f0e8d0;
+    --sand-light: #f8f4e8;
+    --charcoal: #1c1f18;
+    --text-main: #1c1f18;
+    --text-muted: #6b7060;
+    --accent: #c8a84b;
+    --accent-light: #e8c96a;
+    --red: #8b2f2f;
+    --green: #2f6b3a;
+    --blue: #2f4a6b;
+    --border: #c8c0a8;
+    --shadow: 0 2px 16px rgba(44,50,28,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--sand-light);
+    color: var(--text-main);
+    min-height: 100vh;
+  }
+
+  /* ===== SCREEN MANAGEMENT ===== */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; }
+
+  /* ===== LOGIN ===== */
+  #screen-login {
+    align-items: center;
+    justify-content: center;
+    background: var(--olive-dark);
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(255,255,255,0.015) 40px, rgba(255,255,255,0.015) 41px),
+      repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(255,255,255,0.015) 40px, rgba(255,255,255,0.015) 41px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #screen-login::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 30% 50%, rgba(74,92,47,0.5) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(200,168,75,0.08) 0%, transparent 50%);
+  }
+
+  .login-card {
+    position: relative;
+    background: rgba(240,232,208,0.97);
+    border: 1px solid var(--khaki);
+    border-top: 4px solid var(--accent);
+    border-radius: 2px;
+    padding: 48px 52px;
+    width: 420px;
+    box-shadow: 0 8px 48px rgba(0,0,0,0.4);
+  }
+
+  .login-emblem {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .emblem-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 12px;
+    display: block;
+  }
+
+  .login-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--olive-dark);
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .login-subtitle {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 1.5px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .login-divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--khaki), transparent);
+    margin: 24px 0;
+  }
+
+  .form-group { margin-bottom: 16px; }
+
+  .form-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--olive);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    background: white;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 14px;
+    color: var(--text-main);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-input:focus { border-color: var(--olive); }
+
+  .btn-login {
+    width: 100%;
+    padding: 13px;
+    background: var(--olive-dark);
+    color: var(--khaki-light);
+    border: none;
+    border-radius: 2px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.2s;
+  }
+
+  .btn-login:hover { background: var(--olive); }
+
+  .login-hint {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 16px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .classified-tag {
+    display: inline-block;
+    background: var(--red);
+    color: white;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 2px 8px;
+    margin-bottom: 8px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  /* ===== APP SHELL ===== */
+  #screen-app {
+    flex-direction: column;
+    background: var(--sand-light);
+  }
+
+  /* TOPBAR */
+  .topbar {
+    background: var(--olive-dark);
+    border-bottom: 3px solid var(--accent);
+    padding: 0 32px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .topbar-emblem {
+    width: 34px;
+    height: 34px;
+    opacity: 0.9;
+  }
+
+  .topbar-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    color: var(--khaki-light);
+    text-transform: uppercase;
+  }
+
+  .topbar-subtitle {
+    font-size: 10px;
+    color: var(--khaki);
+    letter-spacing: 1px;
+    font-family: 'Share Tech Mono', monospace;
+    opacity: 0.8;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .topbar-time {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--khaki);
+    letter-spacing: 1px;
+  }
+
+  .topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--khaki-light);
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .user-avatar {
+    width: 30px;
+    height: 30px;
+    background: var(--olive);
+    border: 1px solid var(--khaki);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+  }
+
+  .btn-logout {
+    background: none;
+    border: 1px solid rgba(200,168,75,0.3);
+    border-radius: 2px;
+    color: var(--khaki);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    padding: 4px 10px;
+    cursor: pointer;
+    font-family: 'Share Tech Mono', monospace;
+    transition: all 0.2s;
+  }
+
+  .btn-logout:hover { border-color: var(--khaki); color: var(--khaki-light); }
+
+  /* NAV TABS */
+  .nav-tabs {
+    background: var(--olive);
+    padding: 0 32px;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--olive-dark);
+  }
+
+  .nav-tab {
+    padding: 10px 18px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: rgba(212,200,154,0.7);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    font-family: 'Sarabun', sans-serif;
+  }
+
+  .nav-tab:hover { color: var(--khaki-light); }
+  .nav-tab.active { color: var(--accent-light); border-bottom-color: var(--accent); background: rgba(0,0,0,0.15); }
+
+  /* MAIN CONTENT */
+  .main-content { flex: 1; overflow-y: auto; padding: 28px 32px; }
+
+  /* ===== DASHBOARD ===== */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .page-header { margin-bottom: 24px; }
+
+  .page-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--olive-dark);
+    letter-spacing: 1px;
+  }
+
+  .page-meta {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    font-family: 'Share Tech Mono', monospace;
+    margin-top: 2px;
+  }
+
+  /* STAT CARDS */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--olive);
+    border-radius: 2px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: var(--shadow);
+  }
+
+  .stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(44,50,28,0.15); border-left-color: var(--accent); }
+
+  .stat-icon { font-size: 22px; margin-bottom: 8px; }
+  .stat-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--text-muted); text-transform: uppercase; }
+  .stat-number { font-size: 26px; font-weight: 700; color: var(--olive-dark); font-family: 'Share Tech Mono', monospace; }
+  .stat-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .stat-card.c1 { border-left-color: #4a5c2f; }
+  .stat-card.c2 { border-left-color: #2f4a6b; }
+  .stat-card.c3 { border-left-color: #6b5c2f; }
+  .stat-card.c4 { border-left-color: #2f6b3a; }
+  .stat-card.c5 { border-left-color: #8b2f2f; }
+
+  /* ASSET GROUP CARDS */
+  .group-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .group-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 20px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: var(--shadow);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .group-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .group-card.g1::before { background: #4a5c2f; }
+  .group-card.g2::before { background: #2f4a6b; }
+  .group-card.g3::before { background: #6b5c2f; }
+  .group-card.g4::before { background: #2f6b3a; }
+  .group-card.g5::before { background: #8b2f2f; }
+
+  .group-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(44,50,28,0.18); }
+
+  .group-icon { font-size: 32px; margin-bottom: 10px; }
+  .group-name { font-size: 13px; font-weight: 700; color: var(--olive-dark); margin-bottom: 4px; }
+  .group-count { font-size: 11px; color: var(--text-muted); }
+
+  .group-bar {
+    height: 4px;
+    background: var(--sand);
+    border-radius: 2px;
+    margin-top: 10px;
+    overflow: hidden;
+  }
+
+  .group-bar-fill { height: 100%; border-radius: 2px; transition: width 0.5s; }
+  .g1 .group-bar-fill { background: #4a5c2f; }
+  .g2 .group-bar-fill { background: #2f4a6b; }
+  .g3 .group-bar-fill { background: #6b5c2f; }
+  .g4 .group-bar-fill { background: #2f6b3a; }
+  .g5 .group-bar-fill { background: #8b2f2f; }
+
+  /* RECENT TABLE */
+  .section-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--olive);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .table-wrap {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  th {
+    background: var(--olive-dark);
+    color: var(--khaki-light);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 10px 16px;
+    text-align: left;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  td {
+    padding: 11px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--sand);
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--sand-light); }
+
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .badge-green { background: #e8f5eb; color: #2f6b3a; border: 1px solid #b8d4bb; }
+  .badge-red { background: #f5e8e8; color: #8b2f2f; border: 1px solid #d4b8b8; }
+  .badge-yellow { background: #f5f0e0; color: #7a6020; border: 1px solid #d4c880; }
+  .badge-blue { background: #e8eef5; color: #2f4a6b; border: 1px solid #b8c8d4; }
+
+  /* ===== ASSET PAGE ===== */
+  .asset-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .breadcrumb {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    font-family: 'Share Tech Mono', monospace;
+    margin-bottom: 4px;
+  }
+
+  .breadcrumb span { cursor: pointer; color: var(--olive); }
+  .breadcrumb span:hover { text-decoration: underline; }
+
+  .asset-page-title { font-size: 20px; font-weight: 700; color: var(--olive-dark); }
+
+  .btn-primary {
+    background: var(--olive-dark);
+    color: var(--khaki-light);
+    border: none;
+    border-radius: 2px;
+    padding: 9px 18px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn-primary:hover { background: var(--olive); }
+
+  /* SUB-TYPE TABS */
+  .subtype-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .subtype-tab {
+    padding: 7px 16px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    background: white;
+    transition: all 0.2s;
+    font-family: 'Sarabun', sans-serif;
+  }
+
+  .subtype-tab.active { background: var(--olive-dark); color: var(--khaki-light); border-color: var(--olive-dark); }
+  .subtype-tab:hover:not(.active) { border-color: var(--olive); color: var(--olive); }
+
+  /* FILTER BAR */
+  .filter-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 200px;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    background: white;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-input:focus { border-color: var(--olive); }
+
+  .select-filter {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    background: white;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 12px;
+    color: var(--text-main);
+    outline: none;
+    cursor: pointer;
+  }
+
+  /* ACTION BUTTONS */
+  .btn-sm {
+    padding: 5px 12px;
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    border: 1px solid;
+    font-family: 'Sarabun', sans-serif;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn-book { background: var(--olive-dark); color: white; border-color: var(--olive-dark); }
+  .btn-book:hover { background: var(--olive); }
+  .btn-return { background: white; color: var(--red); border-color: var(--red); }
+  .btn-return:hover { background: var(--red); color: white; }
+  .btn-view { background: white; color: var(--blue); border-color: var(--blue); }
+  .btn-view:hover { background: var(--blue); color: white; }
+  .btn-approve { background: var(--green); color: white; border-color: var(--green); }
+  .btn-approve:hover { background: #246030; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(28,31,24,0.7);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--sand-light);
+    border: 1px solid var(--khaki);
+    border-top: 4px solid var(--accent);
+    border-radius: 2px;
+    padding: 32px;
+    width: 480px;
+    max-width: 95vw;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+    position: relative;
+  }
+
+  .modal-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--olive-dark);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: var(--text-muted);
+    line-height: 1;
+  }
+
+  .modal-form-group { margin-bottom: 14px; }
+  .modal-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: var(--olive); text-transform: uppercase; margin-bottom: 5px; }
+  .modal-input { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 2px; background: white; font-family: 'Sarabun', sans-serif; font-size: 13px; outline: none; }
+  .modal-input:focus { border-color: var(--olive); }
+
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+  .btn-cancel { background: white; color: var(--text-muted); border: 1px solid var(--border); border-radius: 2px; padding: 9px 18px; font-family: 'Sarabun', sans-serif; font-size: 12px; cursor: pointer; }
+  .btn-confirm { background: var(--olive-dark); color: var(--khaki-light); border: none; border-radius: 2px; padding: 9px 20px; font-family: 'Sarabun', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 1px; cursor: pointer; }
+
+  .secret-badge {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    padding: 1px 6px;
+    border-radius: 1px;
+    font-family: 'Share Tech Mono', monospace;
+    margin-left: 4px;
+  }
+
+  .secret-1 { background: #e8f5eb; color: #2f6b3a; border: 1px solid #b8d4bb; }
+  .secret-2 { background: #f5f0e0; color: #7a6020; border: 1px solid #d4c880; }
+  .secret-3 { background: #f5e8e8; color: #8b2f2f; border: 1px solid #d4b8b8; }
+
+  .alert-success {
+    display: none;
+    background: #e8f5eb;
+    border: 1px solid #b8d4bb;
+    border-left: 4px solid var(--green);
+    color: var(--green);
+    padding: 10px 16px;
+    font-size: 13px;
+    border-radius: 2px;
+    margin-bottom: 16px;
+  }
+
+  .alert-success.show { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .page.active { animation: fadeIn 0.25s ease; }
+
+  .info-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'Share Tech Mono', monospace;
+    margin-top: 4px;
+  }
+
+  .info-chip {
+    background: var(--sand);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 1px 7px;
+    color: var(--text-muted);
+    font-size: 10px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ======= LOGIN ======= -->
+<div id="screen-login" class="screen active">
+  <div class="login-card">
+    <div class="login-emblem">
+      <div class="classified-tag">RESTRICTED ACCESS</div>
+      <!-- Military helmet SVG icon -->
+      <svg class="emblem-icon" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="40" cy="40" r="38" fill="#2e3a1c" stroke="#b5a57a" stroke-width="1.5"/>
+        <!-- Gear/star ring -->
+        <circle cx="40" cy="40" r="30" fill="none" stroke="#6b7f45" stroke-width="1" stroke-dasharray="5 3"/>
+        <!-- Star shape -->
+        <polygon points="40,16 43.5,29 57,29 46,37.5 49.5,51 40,43 30.5,51 34,37.5 23,29 36.5,29" fill="#c8a84b" opacity="0.9"/>
+        <!-- Helmet shape -->
+        <ellipse cx="40" cy="44" rx="18" ry="10" fill="#4a5c2f"/>
+        <path d="M22 44 Q22 28 40 24 Q58 28 58 44" fill="#4a5c2f"/>
+        <ellipse cx="40" cy="44" rx="18" ry="3" fill="#3a4c22"/>
+        <rect x="30" y="43" width="20" height="3" rx="1" fill="#c8a84b" opacity="0.6"/>
+      </svg>
+      <div class="login-title">SMART ASSET</div>
+      <div class="login-subtitle">ระบบบริหารทรัพยากรองค์กร · v2.4.1</div>
+    </div>
+    <div class="login-divider"></div>
+    <div class="form-group">
+      <label class="form-label">รหัสประจำตัว</label>
+      <input class="form-input" type="text" placeholder="กรอกรหัสประจำตัว" value="admin001">
+    </div>
+    <div class="form-group">
+      <label class="form-label">รหัสผ่าน</label>
+      <input class="form-input" type="password" placeholder="••••••••" value="••••••••">
+    </div>
+    <button class="btn-login" onclick="goToApp()">เข้าสู่ระบบ</button>
+    <div class="login-hint">[ DEMO MODE — กด LOGIN โดยไม่ต้องกรอกรหัสก็ได้ ]</div>
+  </div>
+</div>
+
+<!-- ======= APP ======= -->
+<div id="screen-app" class="screen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <svg class="topbar-emblem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="20" r="18" fill="#3a4c22" stroke="#b5a57a" stroke-width="1"/>
+        <polygon points="20,8 22,16 30,16 24,21 26,29 20,25 14,29 16,21 10,16 18,16" fill="#c8a84b"/>
+      </svg>
+      <div>
+        <div class="topbar-title">SMART ASSET</div>
+        <div class="topbar-subtitle">ระบบบริหารทรัพยากรองค์กร</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-time" id="clock">00:00:00</div>
+      <div class="topbar-user">
+        <div class="user-avatar">👤</div>
+        <span>ร.ท.สมชาย</span>
+      </div>
+      <button class="btn-logout" onclick="logout()">LOGOUT</button>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('dashboard', this)">📊 ภาพรวม</button>
+    <button class="nav-tab" onclick="showPage('spaces', this)">🏢 สถานที่</button>
+    <button class="nav-tab" onclick="showPage('itav', this)">🖥️ อุปกรณ์ IT/AV</button>
+    <button class="nav-tab" onclick="showPage('furniture', this)">🪑 ครุภัณฑ์</button>
+    <button class="nav-tab" onclick="showPage('vehicle', this)">🚗 ยานพาหนะ</button>
+    <button class="nav-tab" onclick="showPage('access', this)">🔑 สิทธิ์การเข้าถึง</button>
+  </div>
+
+  <div class="main-content">
+
+    <!-- ALERT -->
+    <div class="alert-success" id="alert-box">✅ &nbsp;ดำเนินการสำเร็จเรียบร้อยแล้ว</div>
+
+    <!-- ====== DASHBOARD ====== -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-header">
+        <div class="page-title">ภาพรวมระบบ</div>
+        <div class="page-meta">อัปเดตล่าสุด: <span id="last-update"></span> &nbsp;|&nbsp; สถานะระบบ: <span style="color:var(--green)">ONLINE</span></div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card c1" onclick="showPage('spaces', document.querySelectorAll('.nav-tab')[1])">
+          <div class="stat-icon">🏢</div>
+          <div class="stat-label">สถานที่</div>
+          <div class="stat-number">12</div>
+          <div class="stat-sub">ว่าง 8 / ใช้งาน 4</div>
+        </div>
+        <div class="stat-card c2" onclick="showPage('itav', document.querySelectorAll('.nav-tab')[2])">
+          <div class="stat-icon">🖥️</div>
+          <div class="stat-label">อุปกรณ์ IT/AV</div>
+          <div class="stat-number">34</div>
+          <div class="stat-sub">ว่าง 26 / ยืม 8</div>
+        </div>
+        <div class="stat-card c3" onclick="showPage('furniture', document.querySelectorAll('.nav-tab')[3])">
+          <div class="stat-icon">🪑</div>
+          <div class="stat-label">ครุภัณฑ์</div>
+          <div class="stat-number">87</div>
+          <div class="stat-sub">ว่าง 72 / ยืม 15</div>
+        </div>
+        <div class="stat-card c4" onclick="showPage('vehicle', document.querySelectorAll('.nav-tab')[4])">
+          <div class="stat-icon">🚗</div>
+          <div class="stat-label">ยานพาหนะ</div>
+          <div class="stat-number">6</div>
+          <div class="stat-sub">ว่าง 4 / ใช้งาน 2</div>
+        </div>
+        <div class="stat-card c5" onclick="showPage('access', document.querySelectorAll('.nav-tab')[5])">
+          <div class="stat-icon">🔑</div>
+          <div class="stat-label">สิทธิ์เข้าถึง</div>
+          <div class="stat-number">23</div>
+          <div class="stat-sub">รออนุมัติ 3</div>
+        </div>
+      </div>
+
+      <div class="group-grid">
+        <div class="group-card g1" onclick="showPage('spaces', document.querySelectorAll('.nav-tab')[1])">
+          <div class="group-icon">🏢</div>
+          <div class="group-name">สถานที่</div>
+          <div class="group-count">3 ประเภท · 12 รายการ</div>
+          <div class="group-bar"><div class="group-bar-fill" style="width:33%"></div></div>
+        </div>
+        <div class="group-card g2" onclick="showPage('itav', document.querySelectorAll('.nav-tab')[2])">
+          <div class="group-icon">🖥️</div>
+          <div class="group-name">อุปกรณ์ IT/AV</div>
+          <div class="group-count">5 ประเภท · 34 รายการ</div>
+          <div class="group-bar"><div class="group-bar-fill" style="width:24%"></div></div>
+        </div>
+        <div class="group-card g3" onclick="showPage('furniture', document.querySelectorAll('.nav-tab')[3])">
+          <div class="group-icon">🪑</div>
+          <div class="group-name">ครุภัณฑ์สำนักงาน</div>
+          <div class="group-count">4 ประเภท · 87 รายการ</div>
+          <div class="group-bar"><div class="group-bar-fill" style="width:17%"></div></div>
+        </div>
+        <div class="group-card g4" onclick="showPage('vehicle', document.querySelectorAll('.nav-tab')[4])">
+          <div class="group-icon">🚗</div>
+          <div class="group-name">ยานพาหนะ</div>
+          <div class="group-count">2 ประเภท · 6 รายการ</div>
+          <div class="group-bar"><div class="group-bar-fill" style="width:33%"></div></div>
+        </div>
+        <div class="group-card g5" onclick="showPage('access', document.querySelectorAll('.nav-tab')[5])">
+          <div class="group-icon">🔑</div>
+          <div class="group-name">สิทธิ์การเข้าถึง</div>
+          <div class="group-count">2 ประเภท · 23 รายการ</div>
+          <div class="group-bar"><div class="group-bar-fill" style="width:13%"></div></div>
+        </div>
+      </div>
+
+      <div class="section-title">การเคลื่อนไหวล่าสุด</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>วันที่/เวลา</th>
+              <th>รายการ</th>
+              <th>ผู้ดำเนินการ</th>
+              <th>ประเภท</th>
+              <th>สถานะ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>08 พ.ค. 68 · 09:15</td><td>ห้องประชุม A1</td><td>ร.ท.สมชาย</td><td><span class="badge badge-green">จอง</span></td><td><span class="badge badge-green">อนุมัติ</span></td></tr>
+            <tr><td>08 พ.ค. 68 · 08:50</td><td>Projector #3</td><td>ส.อ.วิชาญ</td><td><span class="badge badge-blue">ยืม</span></td><td><span class="badge badge-yellow">รออนุมัติ</span></td></tr>
+            <tr><td>07 พ.ค. 68 · 16:30</td><td>รถตู้ ทะเบียน กข-0012</td><td>พ.ท.ประเสริฐ</td><td><span class="badge badge-green">จอง</span></td><td><span class="badge badge-green">อนุมัติ</span></td></tr>
+            <tr><td>07 พ.ค. 68 · 14:20</td><td>Notebook #7</td><td>ส.อ.วิชาญ</td><td><span class="badge badge-red">คืน</span></td><td><span class="badge badge-green">สำเร็จ</span></td></tr>
+            <tr><td>07 พ.ค. 68 · 11:00</td><td>Key Card Zone B</td><td>ร.ต.นภดล</td><td><span class="badge badge-yellow">ขอสิทธิ์</span></td><td><span class="badge badge-yellow">รออนุมัติ</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ====== SPACES ====== -->
+    <div id="page-spaces" class="page">
+      <div class="asset-page-header">
+        <div>
+          <div class="breadcrumb"><span onclick="showPage('dashboard', document.querySelectorAll('.nav-tab')[0])">ภาพรวม</span> › สถานที่</div>
+          <div class="asset-page-title">🏢 สถานที่</div>
+        </div>
+        <button class="btn-primary" onclick="openModal('modal-book', 'จองสถานที่')">+ จองสถานที่</button>
+      </div>
+
+      <div class="subtype-tabs">
+        <button class="subtype-tab active" onclick="filterSubtype(this, 'spaces', 'all')">ทั้งหมด</button>
+        <button class="subtype-tab" onclick="filterSubtype(this, 'spaces', 'meeting')">🚪 ห้องประชุม</button>
+        <button class="subtype-tab" onclick="filterSubtype(this, 'spaces', 'training')">📚 ห้องอบรม/บรรยาย</button>
+        <button class="subtype-tab" onclick="filterSubtype(this, 'spaces', 'event')">🎪 พื้นที่จัดงาน</button>
+      </div>
+
+      <div class="filter-bar">
+        <input class="search-input" type="text" placeholder="🔍  ค้นหาสถานที่...">
+        <select class="select-filter"><option>ทุกสถานะ</option><option>ว่าง</option><option>ใช้งาน</option><option>ปิดปรับปรุง</option></select>
+        <select class="select-filter"><option>ทุกชั้น</option><option>ชั้น 1</option><option>ชั้น 2</option><option>ชั้น 3</option></select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ชื่อสถานที่</th>
+              <th>ประเภท</th>
+              <th>จำนวนคน</th>
+              <th>Projector</th>
+              <th>ระดับความลับ</th>
+              <th>สถานะ</th>
+              <th>การจัดการ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-sub="meeting"><td><strong>ห้องประชุม A1</strong><div class="info-row"><span class="info-chip">ชั้น 2</span><span class="info-chip">โต๊ะกลม</span></div></td><td>ห้องประชุม</td><td>20 คน</td><td><span class="badge badge-green">มี</span></td><td><span class="secret-badge secret-1">ปกติ</span></td><td><span class="badge badge-red">ใช้งาน</span></td><td><button class="btn-sm btn-view" onclick="openModal('modal-book','จองห้องประชุม A1')">ดูตาราง</button></td></tr>
+            <tr data-sub="meeting"><td><strong>ห้องประชุม B2</strong><div class="info-row"><span class="info-chip">ชั้น 3</span><span class="info-chip">โต๊ะยาว</span></div></td><td>ห้องประชุม</td><td>30 คน</td><td><span class="badge badge-green">มี</span></td><td><span class="secret-badge secret-2">ลับ</span></td><td><span class="badge badge-green">ว่าง</span></td><td><button class="btn-sm btn-book" onclick="openModal('modal-book','จองห้องประชุม B2')">จอง</button></td></tr>
+            <tr data-sub="meeting"><td><strong>ห้องประชุม VIP</strong><div class="info-row"><span class="info-chip">ชั้น 4</span><span class="info-chip">ห้องรับรอง</span></div></td><td>ห้องประชุม</td><td>12 คน</td><td><span class="badge badge-green">มี</span></td><td><span class="secret-badge secret-3">ลับมาก</span></td><td><span class="badge badge-green">ว่าง</span></td><td><button class="btn-sm btn-book" onclick="openModal('modal-book','จองห้องประชุม VIP')">จอง</button></td></tr>
+            <tr data-sub="training"><td><strong>ห้องอบรม T1</strong><div class="info-row"><span class="info-chip">ชั้น 1</span><span class="info-chip">จัดแบบห้องเรียน</span></div></td><td>ห้องอบรม</td><td>50 คน</td><td><span class="badge badge-green">มี</span></td><td><span class="secret-badge secret-1">ปกติ</span></td><td><span class="badge badge-green">ว่าง</span></td><td><button class="btn-sm btn-book" onclick="openModal('modal-book','จองห้องอบรม T1')">จอง</button></td></tr>
+            <tr data-sub="training"><td><strong>ห้องบรรยายใหญ่</strong><div class="info-row"><span class="info-chip">ชั้น 1</span><span class="info-chip">เวที+ไมค์</span></div></td><td>ห้องบรรยาย</td><td>200 คน</td><td><span class="badge badge-green">มี</span></td><td><span class="secret-badge secret-1">ปกติ</span></td><td><span class="badge badge-yellow">ปิดปรับปรุง</span></td><td><button class="btn-sm btn-view" disabled style="opacity:0.4;cursor:not-allowed">ไม่ว่าง</button></td></tr>
+            <tr data-sub="event"><td><strong>ลานกิจกรรมกลางแจ้ง</strong><div class="info-row"><span class="info-chip">ชั้นล่าง</span><span class="info-chip">พื้นที่กว้าง</span></div></td><td>พื้นที่จัดงาน</td><td>500 คน</td><td><span class="badge badge-red">ไม่มี</span></td><td><span class="secret-badge secret-1">ปกติ</span></td><td><span class="badge badge-green">ว่าง</span></td><td><button class="btn-sm btn-book" onclick="openModal('modal-book','จองลานกิจกรรม')">จอง</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ====== IT/AV ====== -->
+    <div id="page-itav" class="page">
+      <div class="asset-page-header">
+        <div>
+          <div class="breadcrumb"><span onclick="showPage('dashboard', document.querySelectorAll('.nav-tab')[0])">ภาพรวม</span> › อุปกรณ์ IT/AV</div>
+          <div class="asset-page-title">🖥️ อุปกรณ์ IT/AV</div>
+        </div>
+        <button class="btn-primary" onclick="openModal('modal-borrow','ยืมอุปกรณ์')">+ ยืมอุปกรณ์</button>
+      </div>
+
+      <div class="subtype-tabs">
+        <button class="subtype-tab active" onclick="filterSubtype(this,'itav','all')">ทั้งหมด</button>
+        <button class="subtype-tab" onclick="filterSubtype(this,'itav','projector')">📽️ Projector/จอ</button>
+        <button class="subtype-tab" onclick="filterSubtype(this,'itav','notebook')">💻 Notebook/Tablet</button>
+        <button class="subtype-tab" onclick="filterSubtype(this,'itav','camera')">📷 กล้อง</button>
+        <button class="subtype-tab" onclick="filterSubtype(this,'itav','audio')">🎙️ ไมค์/ลำโพง</button>
+        <button class="subtype-tab" onclick="filterSubtype(this,'itav','network')">📡 Network</button>
+      </div>
+
+      <div class="filter-bar">
+        <input class="search-input" type="text" placeholder="🔍  ค้นหาอุปกรณ์...">
+        <select class="select-filter"><option>ทุกสถานะ</option><option>ว่าง</option><option>ถูกยืม</option><option>ซ่อมบำรุง</option></select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>รหัส</th><th>รายการ</th><th>ประเภท</th><th>ผู้ยืม</th><th>กำหนดคืน</th><th>สถานะ</th><th>การจัดการ</th></tr>
+          </thead>
+          <tbody>
+            <tr data-sub="projector"><td><span style="font-family:monospace;font-size:11px">PRJ-001</span></td><td><strong>Projector EPSON EB-X41</strong></td><td>Projector</td><td>—</td><td>—</td><td><span class="badge badge-green">ว่าง</span></td><td><button class="btn-sm btn-book" onclick="openModal('modal-borrow','ยืม Projector EPSON EB-X41')">ยืม</button></td></tr>
+            <tr data-sub="projector"><td><span style="font-family:monospace;font-size:11px">PRJ-002</span></td><td><strong>Projector BenQ MX522</strong></td><td>Projector</td><td>ส.อ.วิชาญ</td><td>09 พ.ค.</td><td><span class="badge badge-red">ถูกยืม</span></td><td><button class="btn-sm btn-return" onclick="showAlert()">คืน</button></td></tr>
+            <tr data-sub="notebook"><td><span style="font-family:monospace;font-size:11px">NB-003</span></td><td><strong>Notebook Lenovo ThinkPad</strong></td><td>Notebook</td><td>—</td><td>—</td><td><span class="badge badge-green">ว่าง</span></td><td><button class="btn-sm btn-book" onclick="openModal('modal-borrow','ยืม Notebook ThinkPad')">ยืม</button></td></tr>
+            <tr data-sub="notebook"><td><span style="font-family:monospace;font-size:11px">NB-007</span></td><td><strong>Notebook HP EliteBook</strong></td><td>Notebook</td><td>ร.ต.นภดล</td><td>10 พ.ค.</td><td><span class="badge badge-red">ถูกยืม</span></td><td><button class="btn-sm btn-return" onclick="showAlert()">คืน</button></td></tr>
+            <tr data-sub="camera"><td><span style="font-family:monospace;font-size:11px">CAM-002</span></td><td><strong>กล้อง Sony A7III</strong></td><td>กล้องถ่ายภาพ</td><td>—</td><td>—</td><td><span class="badge badge-green">ว่าง</span></td><td><button class="btn-sm btn-book" onclick="openModal('modal-borrow','ยืมกล้อง Sony A7III')">ยืม</button></td></tr>
+            <tr data-sub="audio"><td><span style="font-family:monospace;font-size:11px">AUD-001</span></td><td><strong>ชุดไมโครโฟน Shure</strong></td><td>ไมโครโฟน</td><td>—</td><td>—</td><td><span class="badge badge-green">ว่าง</span></td><td><button class="btn-sm btn-book" onclick="openModal('modal-borrow','ยืมชุดไมโครโฟน Shure')">ยืม</button></td></tr>
+            <tr data-sub="network"><td><span style="font-family:monospace;font-size:11px">NET-001</span></td><td><strong>Router WiFi พกพา</strong></td><td>Network</td><td>—</td><td>—</td><td><span class="badge badge-yellow">ซ่อมบำรุง</span></td><td><button class="btn-sm btn-view" disabled style="opacity:0.4;cursor:not-allowed">ไม่พร้อม</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ====== FURNITURE ====== -->
+    <div id="page-furniture" class="page">
+      <div class="asset-page-header">
+        <div>
+          <div class="breadcrumb"><span onclick="showPage('dashboard', document.querySelectorAll('.nav-tab')[0])">ภาพรวม</span> › ครุภัณฑ์สำนักงาน</div>
+          <div class="asset-page-title">🪑 ครุภัณฑ์สำนักงาน</div>
+        </div>
+        <button class="btn-primary" onclick="openModal('modal-borrow','ยืมครุภัณฑ์')">+ ยืมครุภัณฑ์</button>
+      </div>
+
+      <div class="subtype-tabs">
+        <button class="subtype-tab active" onclick="filterSubtype(this,'furniture','all')">ทั้งหมด</button>
+        <button class="subtype-tab" onclick="filterSubtype(this,'furniture','table')">🪑 โต๊ะ/เก้าอี้</button>
+        <button class="subtype-tab" onclick="filterSubtype(this,'furniture','podium')">🎤 โพเดียม/แท่นพูด</button>
+        <button class="subtype-tab" onclick="filterSubtype(this,'furniture','board')">📋 Whiteboard</button>
+        <button class="subtype-tab" onclick="filterSubtype(this,'furniture','partition')">🚧 ฉากกั้น</button>
+      </div>
+
+      <div class="filter-bar">
+        <input class="search-input" type="text" placeholder="🔍  ค้นหาครุภัณฑ์...">
+        <select class="select-filter"><option>ทุกสถานะ</option><option>ว่าง</option><option>ถูกยืม</option></select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>รหัส</th><th>รายการ</th><th>ประเภท</th><th>จำนวนทั้งหมด</th><th>ว่าง</th><th>สถานะ</th><th>การจัดการ</th></tr>
+          </thead>
+          <tbody>
+            <tr data-sub="table"><td><span style="font-family:monospace;font-size:11px">TBL-SET</span></td><td><strong>ชุดโต๊ะพับ + เก้าอี้</strong></td><td>โต๊ะ/เก้าอี้</td><td>40 ชุด</td><td>32 ชุด</td><td><span class="badge badge-green">ว่าง</span></td><td><button class="btn-sm btn-book" onclick="openModal('modal-borrow','ยืมชุดโต๊ะพับ')">ยืม</button></td></tr>
+            <tr data-sub="table"><td><span style="font-family:monospace;font-size:11px">CHR-001</span></td><td><strong>เก้าอี้เพิ่มเติม</strong></td><td>เก้าอี้</td><td>100 ตัว</td><td>78 ตัว</td><td><span class="badge badge-green">ว่าง</span></td><td><button class="btn-sm btn-book" onclick="openModal('modal-borrow','ยืมเก้าอี้')">ยืม</button></td></tr>
+            <tr data-sub="podium"><td><span style="font-family:monospace;font-size:11px">POD-001</span></td><td><strong>โพเดียมไม้ (พร้อมไมค์)</strong></td><td>โพเดียม</td><td>3 ตัว</td><td>3 ตัว</td><td><span class="badge badge-green">ว่าง</span></td><td><button class="btn-sm btn-book" onclick="openModal('modal-borrow','ยืมโพเดียม')">ยืม</button></td></tr>
+            <tr data-sub="board"><td><span style="font-family:monospace;font-size:11px">WB-005</span></td><td><strong>Whiteboard ล้อเลื่อน</strong></td><td>Whiteboard</td><td>5 แผ่น</td><td>3 แผ่น</td><td><span class="badge badge-green">ว่าง</span></td><td><button class="btn-sm btn-book" onclick="openModal('modal-borrow','ยืม Whiteboard')">ยืม</button></td></tr>
+            <tr data-sub="board"><td><span style="font-family:monospace;font-size:11px">FC-003</span></td><td><strong>Flipchart พร้อมกระดาษ</strong></td><td>Flipchart</td><td>3 อัน</td><td>1 อัน</td><td><span class="badge badge-yellow">เหลือน้อย</span></td><td><button class="btn-sm btn-book" onclick="openModal('modal-borrow','ยืม Flipchart')">ยืม</button></td></tr>
+            <tr data-sub="partition"><td><span style="font-family:monospace;font-size:11px">PRT-001</span></td><td><strong>ฉากกั้นห้อง (แผง)</strong></td><td>ฉากกั้น</td><td>20 แผง</td><td>20 แผง</td><td><span class="badge badge-green">ว่าง</span></td><td><button class="btn-sm btn-book" onclick="openModal('modal-borrow','ยืมฉากกั้น')">ยืม</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ====== VEHICLE ====== -->
+    <div id="page-vehicle" class="page">
+      <div class="asset-page-header">
+        <div>
+          <div class="breadcrumb"><span onclick="showPage('dashboard', document.querySelectorAll('.nav-tab')[0])">ภาพรวม</span> › ยานพาหนะ</div>
+          <div class="asset-page-title">🚗 ยานพาหนะ</div>
+        </div>
+        <button class="btn-primary" onclick="openModal('modal-book','จองยานพาหนะ')">+ จองยานพาหนะ</button>
+      </div>
+
+      <div class="subtype-tabs">
+        <button class="subtype-tab active" onclick="filterSubtype(this,'vehicle','all')">ทั้งหมด</button>
+        <button class="subtype-tab" onclick="filterSubtype(this,'vehicle','car')">🚗 รถยนต์ราชการ</button>
+        <button class="subtype-tab" onclick="filterSubtype(this,'vehicle','van')">🚐 รถตู้/รถรับส่ง</button>
+      </div>
+
+      <div class="filter-bar">
+        <input class="search-input" type="text" placeholder="🔍  ค้นหายานพาหนะ...">
+        <select class="select-filter"><option>ทุกสถานะ</option><option>ว่าง</option><option>ใช้งาน</option></select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ทะเบียน</th><th>รายการ</th><th>ประเภท</th><th>พนักงานขับ</th><th>ผู้จอง</th><th>สถานะ</th><th>การจัดการ</th></tr>
+          </thead>
+          <tbody>
+            <tr data-sub="car"><td><strong>กข-0001</strong></td><td>Toyota Camry สีดำ</td><td>รถยนต์</td><td>จ.ส.ท.มานะ</td><td>—</td><td><span class="badge badge-green">ว่าง</span></td><td><button class="btn-sm btn-book" onclick="openModal('modal-book','จอง Toyota Camry กข-0001')">จอง</button></td></tr>
+            <tr data-sub="car"><td><strong>กข-0002</strong></td><td>Honda Accord สีเทา</td><td>รถยนต์</td><td>จ.ส.ท.สุรชัย</td><td>พ.ท.ประเสริฐ</td><td><span class="badge badge-red">ใช้งาน</span></td><td><button class="btn-sm btn-view" onclick="openModal('modal-book','ดูข้อมูล Honda Accord')">ดูข้อมูล</button></td></tr>
+            <tr data-sub="car"><td><strong>กข-0003</strong></td><td>Toyota Corolla สีขาว</td><td>รถยนต์</td><td>จ.ส.ท.มานะ</td><td>—</td><td><span class="badge badge-green">ว่าง</span></td><td><button class="btn-sm btn-book" onclick="openModal('modal-book','จอง Toyota Corolla กข-0003')">จอง</button></td></tr>
+            <tr data-sub="van"><td><strong>กข-0010</strong></td><td>Toyota Commuter 12 ที่นั่ง</td><td>รถตู้</td><td>จ.ส.ท.วินัย</td><td>—</td><td><span class="badge badge-green">ว่าง</span></td><td><button class="btn-sm btn-book" onclick="openModal('modal-book','จอง Toyota Commuter กข-0010')">จอง</button></td></tr>
+            <tr data-sub="van"><td><strong>กข-0012</strong></td><td>Hyundai H1 สีดำ</td><td>รถตู้</td><td>จ.ส.ท.วินัย</td><td>พ.ท.ประเสริฐ</td><td><span class="badge badge-red">ใช้งาน</span></td><td><button class="btn-sm btn-view" onclick="openModal('modal-book','ดูข้อมูล Hyundai H1')">ดูข้อมูล</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ====== ACCESS ====== -->
+    <div id="page-access" class="page">
+      <div class="asset-page-header">
+        <div>
+          <div class="breadcrumb"><span onclick="showPage('dashboard', document.querySelectorAll('.nav-tab')[0])">ภาพรวม</span> › สิทธิ์การเข้าถึง</div>
+          <div class="asset-page-title">🔑 สิทธิ์การเข้าถึง</div>
+        </div>
+        <button class="btn-primary" onclick="openModal('modal-access','ขอสิทธิ์เข้าถึง')">+ ขอสิทธิ์</button>
+      </div>
+
+      <div class="subtype-tabs">
+        <button class="subtype-tab active" onclick="filterSubtype(this,'access','all')">ทั้งหมด</button>
+        <button class="subtype-tab" onclick="filterSubtype(this,'access','keycard')">💳 กุญแจ/Key Card</button>
+        <button class="subtype-tab" onclick="filterSubtype(this,'access','badge')">🪪 บัตรผ่านพื้นที่หวงห้าม</button>
+      </div>
+
+      <div class="filter-bar">
+        <input class="search-input" type="text" placeholder="🔍  ค้นหา...">
+        <select class="select-filter"><option>ทุกสถานะ</option><option>อนุมัติ</option><option>รออนุมัติ</option><option>ปฏิเสธ</option></select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>รหัส</th><th>รายการ</th><th>ประเภท</th><th>พื้นที่</th><th>ผู้ถือ</th><th>สถานะ</th><th>การจัดการ</th></tr>
+          </thead>
+          <tbody>
+            <tr data-sub="keycard"><td><span style="font-family:monospace;font-size:11px">KC-A01</span></td><td><strong>Key Card ชั้น 4</strong></td><td>Key Card</td><td><span class="secret-badge secret-3">ลับมาก</span></td><td>ร.ท.สมชาย</td><td><span class="badge badge-green">อนุมัติ</span></td><td><button class="btn-sm btn-view">ดูข้อมูล</button></td></tr>
+            <tr data-sub="keycard"><td><span style="font-family:monospace;font-size:11px">KC-B02</span></td><td><strong>Key Card Zone B</strong></td><td>Key Card</td><td><span class="secret-badge secret-2">ลับ</span></td><td>ร.ต.นภดล</td><td><span class="badge badge-yellow">รออนุมัติ</span></td><td><button class="btn-sm btn-approve" onclick="showAlert()">อนุมัติ</button></td></tr>
+            <tr data-sub="keycard"><td><span style="font-family:monospace;font-size:11px">KC-C01</span></td><td><strong>กุญแจคลังพัสดุ</strong></td><td>กุญแจ</td><td><span class="secret-badge secret-1">ปกติ</span></td><td>ส.อ.วิชาญ</td><td><span class="badge badge-green">อนุมัติ</span></td><td><button class="btn-sm btn-view">ดูข้อมูล</button></td></tr>
+            <tr data-sub="badge"><td><span style="font-family:monospace;font-size:11px">BD-001</span></td><td><strong>บัตรผ่านพื้นที่ควบคุม A</strong></td><td>บัตรผ่าน</td><td><span class="secret-badge secret-3">ลับมาก</span></td><td>พ.ท.ประเสริฐ</td><td><span class="badge badge-green">อนุมัติ</span></td><td><button class="btn-sm btn-view">ดูข้อมูล</button></td></tr>
+            <tr data-sub="badge"><td><span style="font-family:monospace;font-size:11px">BD-002</span></td><td><strong>บัตรผ่านพื้นที่ควบคุม B</strong></td><td>บัตรผ่าน</td><td><span class="secret-badge secret-2">ลับ</span></td><td>ร.ต.นภดล</td><td><span class="badge badge-yellow">รออนุมัติ</span></td><td><button class="btn-sm btn-approve" onclick="showAlert()">อนุมัติ</button></td></tr>
+            <tr data-sub="badge"><td><span style="font-family:monospace;font-size:11px">BD-003</span></td><td><strong>บัตรผ่านพื้นที่ควบคุม C</strong></td><td>บัตรผ่าน</td><td><span class="secret-badge secret-2">ลับ</span></td><td>ส.อ.วิชาญ</td><td><span class="badge badge-yellow">รออนุมัติ</span></td><td><button class="btn-sm btn-approve" onclick="showAlert()">อนุมัติ</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /main-content -->
+</div><!-- /screen-app -->
+
+<!-- ====== MODALS ====== -->
+<div class="modal-overlay" id="modal-book">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-book')">✕</button>
+    <div class="modal-title" id="modal-book-title">จองสถานที่</div>
+    <div class="modal-form-group">
+      <label class="modal-label">ชื่อ-สกุล / ยศ</label>
+      <input class="modal-input" type="text" placeholder="ร.ท.สมชาย ใจดี" value="ร.ท.สมชาย ใจดี">
+    </div>
+    <div class="modal-form-group">
+      <label class="modal-label">วัตถุประสงค์</label>
+      <input class="modal-input" type="text" placeholder="ระบุวัตถุประสงค์การใช้งาน">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="modal-form-group">
+        <label class="modal-label">วันที่เริ่ม</label>
+        <input class="modal-input" type="date" value="2025-05-09">
+      </div>
+      <div class="modal-form-group">
+        <label class="modal-label">วันที่สิ้นสุด</label>
+        <input class="modal-input" type="date" value="2025-05-09">
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="modal-form-group">
+        <label class="modal-label">เวลาเริ่ม</label>
+        <input class="modal-input" type="time" value="09:00">
+      </div>
+      <div class="modal-form-group">
+        <label class="modal-label">เวลาสิ้นสุด</label>
+        <input class="modal-input" type="time" value="12:00">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modal-book')">ยกเลิก</button>
+      <button class="btn-confirm" onclick="confirmModal('modal-book')">ยืนยันการจอง</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-borrow">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-borrow')">✕</button>
+    <div class="modal-title" id="modal-borrow-title">ยืมอุปกรณ์</div>
+    <div class="modal-form-group">
+      <label class="modal-label">ชื่อ-สกุล / ยศ</label>
+      <input class="modal-input" type="text" value="ร.ท.สมชาย ใจดี">
+    </div>
+    <div class="modal-form-group">
+      <label class="modal-label">หน่วยงาน</label>
+      <input class="modal-input" type="text" placeholder="ระบุหน่วยงาน">
+    </div>
+    <div class="modal-form-group">
+      <label class="modal-label">วัตถุประสงค์</label>
+      <input class="modal-input" type="text" placeholder="ระบุวัตถุประสงค์">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="modal-form-group">
+        <label class="modal-label">วันที่ยืม</label>
+        <input class="modal-input" type="date" value="2025-05-09">
+      </div>
+      <div class="modal-form-group">
+        <label class="modal-label">กำหนดคืน</label>
+        <input class="modal-input" type="date" value="2025-05-12">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modal-borrow')">ยกเลิก</button>
+      <button class="btn-confirm" onclick="confirmModal('modal-borrow')">ยืนยันการยืม</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-access">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-access')">✕</button>
+    <div class="modal-title">ขอสิทธิ์การเข้าถึง</div>
+    <div class="modal-form-group">
+      <label class="modal-label">ชื่อ-สกุล / ยศ</label>
+      <input class="modal-input" type="text" value="ร.ท.สมชาย ใจดี">
+    </div>
+    <div class="modal-form-group">
+      <label class="modal-label">ประเภทสิทธิ์ที่ขอ</label>
+      <select class="modal-input">
+        <option>Key Card ชั้น 4</option>
+        <option>Key Card Zone B</option>
+        <option>บัตรผ่านพื้นที่ควบคุม A</option>
+        <option>บัตรผ่านพื้นที่ควบคุม B</option>
+      </select>
+    </div>
+    <div class="modal-form-group">
+      <label class="modal-label">เหตุผล / ความจำเป็น</label>
+      <input class="modal-input" type="text" placeholder="ระบุเหตุผล">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="modal-form-group">
+        <label class="modal-label">วันเริ่มต้น</label>
+        <input class="modal-input" type="date" value="2025-05-09">
+      </div>
+      <div class="modal-form-group">
+        <label class="modal-label">วันสิ้นสุด</label>
+        <input class="modal-input" type="date" value="2025-05-31">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modal-access')">ยกเลิก</button>
+      <button class="btn-confirm" onclick="confirmModal('modal-access')">ส่งคำขอ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Clock
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clock').textContent = now.toLocaleTimeString('th-TH', {hour12: false});
+    const el = document.getElementById('last-update');
+    if (el) el.textContent = now.toLocaleString('th-TH');
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // Navigation
+  function goToApp() {
+    document.getElementById('screen-login').classList.remove('active');
+    document.getElementById('screen-app').classList.add('active');
+  }
+
+  function logout() {
+    document.getElementById('screen-app').classList.remove('active');
+    document.getElementById('screen-login').classList.add('active');
+  }
+
+  function showPage(pageId, tabEl) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('page-' + pageId).classList.add('active');
+    if (tabEl) tabEl.classList.add('active');
+  }
+
+  // Subtype filter
+  function filterSubtype(btn, pageId, sub) {
+    const page = document.getElementById('page-' + pageId);
+    page.querySelectorAll('.subtype-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    page.querySelectorAll('tbody tr').forEach(row => {
+      if (sub === 'all' || row.dataset.sub === sub) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  }
+
+  // Modal
+  function openModal(id, title) {
+    const titleEl = document.getElementById(id + '-title');
+    if (titleEl && title) titleEl.textContent = title;
+    document.getElementById(id).classList.add('open');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function confirmModal(id) {
+    closeModal(id);
+    showAlert();
+  }
+
+  function showAlert() {
+    const a = document.getElementById('alert-box');
+    a.classList.add('show');
+    setTimeout(() => a.classList.remove('show'), 3500);
+  }
+
+  // Click outside modal closes it
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === this) this.classList.remove('open');
+    });
+  });
+</script>
+</body>
+</html>
